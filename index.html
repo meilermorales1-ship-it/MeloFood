@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Melo Food</title>
-    <Link rel="stylesheet" href="my.css">
+    <link rel="stylesheet" href="my.css">
 </head>
 <body>
     <header class="header">
@@ -11,133 +12,203 @@
 
         <nav class="nav">
             <ul class="nav-list">
-                <li class="nav-item"><a href="#" class="nav-link">Inicio</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">Menú</a></li>
-                <li class="nav-item"><a href="#" class="nav-link">Información</a></li>
+                <li class="nav-item"><a href="#inicio" class="nav-link">Inicio</a></li>
+                <li class="nav-item"><a href="#menu" class="nav-link">Menú</a></li>
+                <li class="nav-item"><a href="#informacion" class="nav-link">Información</a></li>
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="#" class="nav-link cart-link" id="abrirCarrito">
                         <img src="img/hd_restoration_result_image.png" alt="Carrito" class="icon">
+                        <span id="contadorCarrito" class="contador">0</span>
                     </a>
                 </li>
 
                 <li class="nav-item">
-                    <a href="#" class="nav-link">
+                    <a href="#" class="nav-link" id="abrirPerfil">
                         <img src="img/icono 1.png" alt="Perfil" class="icon">
                     </a>
                 </li>
             </ul>
 
-            <!-- Barra de búsqueda -->
-            <form action="/buscar" method="get" class="search-form">
-                <input type="search" name="q" placeholder="Buscar..." class="search-input">
-                <button type="submit" class="search-button">Buscar</button>
+            <form class="search-form" onsubmit="return false;">
+                <input type="search" id="buscador" placeholder="Buscar..." class="search-input">
+                <button type="button" class="search-button" id="btnBuscar">Buscar</button>
             </form>
         </nav>
 
         <hr>
 
-        <section class="hero">
-            <h1 class="title">Melo Food </h1>
-
+        <section class="hero" id="inicio">
+            <h1 class="title">Melo Food</h1>
             <p class="description">
                 ¿Tienes hambre y poco tiempo? En Melo Food creemos que la comida rápida no tiene por qué perder calidad ni sabor.
             </p>
-
-            <img src="img/Hamburguesa artístic.png" class="hero-img">
+            <img src="img/Hamburguesa artístic.png" class="hero-img" alt="Hamburguesa">
         </section>
     </header>
-     <hr>
-     <!-- MENU -->
-<section class="menu-section">
-    <h2 class="menu-title">Especialidades del Menú </h2>
 
-    <div class="menu-wrapper">
+    <hr>
 
-        <!-- Flecha izquierda -->
-        <button class="scroll-btn left" onclick="scrollMenu(-1)">❮</button>
+    <!-- MENÚ -->
+    <section class="menu-section" id="menu">
+        <h2 class="menu-title">Especialidades del Menú</h2>
 
-        <!-- CONTENEDOR HORIZONTAL -->
-        <div class="menu-scroll" id="menuScroll">
+        <div class="menu-wrapper">
+            <button class="scroll-btn left" onclick="scrollMenu(-1)">❮</button>
 
-            <div class="card">
-                <img src="img/hamburguesa 1.jpeg">
-                <h3>Hamburguesa</h3>
-                <p>$22.000</p>
-                <button>Agregar</button>
+            <div class="menu-scroll" id="menuScroll">
+                <div class="card" data-nombre="Hamburguesa" data-precio="22000">
+                    <img src="img/hamburguesa 1.jpeg" alt="Hamburguesa">
+                    <h3>Hamburguesa</h3>
+                    <p>$22.000</p>
+                    <button class="btn-agregar">Agregar</button>
+                </div>
+
+                <div class="card" data-nombre="Pizza" data-precio="7000">
+                    <img src="img/pizza.jpeg" alt="Pizza">
+                    <h3>Pizza</h3>
+                    <p>$7.000</p>
+                    <button class="btn-agregar">Agregar</button>
+                </div>
+
+                <div class="card" data-nombre="Salchipapa" data-precio="18000">
+                    <img src="img/salchipapa.jpeg" alt="Salchipapa">
+                    <h3>Salchipapa</h3>
+                    <p>$18.000</p>
+                    <button class="btn-agregar">Agregar</button>
+                </div>
+
+                <div class="card" data-nombre="Perro" data-precio="18000">
+                    <img src="img/perro.jpeg" alt="Perro">
+                    <h3>Perro</h3>
+                    <p>$18.000</p>
+                    <button class="btn-agregar">Agregar</button>
+                </div>
             </div>
 
-            <div class="card">
-                <img src="img/pizza.jpeg">
-                <h3>Pizza</h3>
-                <p>$7.000</p>
-                <button>Agregar</button>
-            </div>
+            <button class="scroll-btn right" onclick="scrollMenu(1)">❯</button>
+        </div>
+    </section>
 
-            <div class="card">
-                <img src="img/salchipapa.jpeg">
-                <h3>Salchipapa</h3>
-                <p>$18.000</p>
-                <button>Agregar</button>
-            </div>
+    <!-- INFORMACIÓN -->
+    <section class="informacion-section" id="informacion">
+        <h2 class="informacion-title">Información</h2>
 
-            <div class="card">
-                <img src="img/perro.jpeg">
-                <h3>Perro</h3>
-                <p>$18.000</p>
-                <button>Agregar</button>
-            </div>
-
-            <!-- Puedes duplicar más cards -->
-
+        <div class="logo-container">
+            <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logo Melo Food" class="logo">
         </div>
 
-        <!-- Flecha derecha -->
-        <button class="scroll-btn right" onclick="scrollMenu(1)">❯</button>
+        <h3 class="sobre-nosotros">Sobre Nosotros</h3>
+        <p>
+            En <strong>Melo Food</strong> nos especializamos en ofrecer las mejores comidas rápidas con
+            ingredientes frescos y de alta calidad. Nuestro objetivo es brindarte una experiencia deliciosa,
+            rápida y accesible, ideal para cualquier momento del día.
+        </p>
+        <p>
+            Nos apasiona la buena comida y trabajamos cada día para mejorar nuestro servicio,
+            garantizando sabor, rapidez y satisfacción para todos nuestros clientes.
+        </p>
 
+        <h3>Contacto</h3>
+        <p>📍 Dirección: Bucaramanga</p>
+        <p>📞 Teléfono: 300 000 0000</p>
+        <p>📧 Email: melofood@gmail.com</p>
+
+        <footer class="footer">
+            <p>© 2026 Melo Food - Todos los derechos reservados</p>
+        </footer>
+    </section>
+
+    <!-- ===================== MODALES ===================== -->
+
+    <!-- CARRITO -->
+    <div class="modal-overlay" id="modalCarrito">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🛒 Tu Carrito</h2>
+                <button class="cerrar-modal" data-cerrar="modalCarrito">✕</button>
+            </div>
+            <div class="modal-body" id="listaCarrito">
+                <p class="vacio">Tu carrito está vacío</p>
+            </div>
+            <div class="modal-footer">
+                <p class="total">Total: <strong id="totalCarrito">$0</strong></p>
+                <button class="btn-primario" id="btnPagar" disabled>Proceder al pago</button>
+            </div>
+        </div>
     </div>
-</section>
-<section class="informacion-section">
-    <h2 class="informacion-title">Información</h2>
-    <br>
 
-    <!-- Logo de la empresa -->
-    <div class="logo-container">
-        <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logo Melo Food" class="logo">
+    <!-- PAGO -->
+    <div class="modal-overlay" id="modalPago">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>💳 Pago</h2>
+                <button class="cerrar-modal" data-cerrar="modalPago">✕</button>
+            </div>
+            <div class="modal-body">
+                <p class="resumen-pago">Total a pagar: <strong id="totalPago">$0</strong></p>
+                <form id="formPago">
+                    <label>Nombre en la tarjeta</label>
+                    <input type="text" required placeholder="Como aparece en la tarjeta">
+
+                    <label>Número de tarjeta</label>
+                    <input type="text" required placeholder="1234 5678 9012 3456" maxlength="19">
+
+                    <div class="fila-pago">
+                        <div>
+                            <label>Vencimiento</label>
+                            <input type="text" required placeholder="MM/AA" maxlength="5">
+                        </div>
+                        <div>
+                            <label>CVV</label>
+                            <input type="text" required placeholder="123" maxlength="4">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primario">Confirmar pago</button>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <br>
+    <!-- LOGIN -->
+    <div class="modal-overlay" id="modalLogin">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🔐 Iniciar sesión</h2>
+                <button class="cerrar-modal" data-cerrar="modalLogin">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="formLogin">
+                    <label>Nombre</label>
+                    <input type="text" id="loginNombre" required placeholder="Tu nombre">
 
-    <h3 class="sobre-nosotros">Sobre Nosotros</h3>
-    <br>
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" required placeholder="correo@ejemplo.com">
 
-    <p>
-        En <strong>Melo Food</strong> nos especializamos en ofrecer las mejores comidas rápidas con
-        ingredientes frescos y de alta calidad. Nuestro objetivo es brindarte una experiencia deliciosa,
-        rápida y accesible, ideal para cualquier momento del día.
-    </p>
+                    <button type="submit" class="btn-primario">Entrar</button>
+                </form>
+                <p class="texto-ayuda">Solo para demostración. No se guarda en un servidor real.</p>
+            </div>
+        </div>
+    </div>
 
-    <p>
-        Nos apasiona la buena comida y trabajamos cada día para mejorar nuestro servicio,
-        garantizando sabor, rapidez y satisfacción para todos nuestros clientes.
-    </p>
+    <!-- PERFIL -->
+    <div class="modal-overlay" id="modalPerfil">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>👤 Mi Perfil</h2>
+                <button class="cerrar-modal" data-cerrar="modalPerfil">✕</button>
+            </div>
+            <div class="modal-body" id="contenidoPerfil">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
 
-    <br>
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
 
-    <h3>Contacto</h3>
-    <p>📍 Direcció: Bucaramanga</p>
-    <p>📞 Teléfono: 300 000 0000</p>
-    <p>📧 Email: melofood@gmail.com</p>
-
-    <br>
-
-    <!-- Copyright -->
-    <footer class="footer">
-        <p>© 2026 Melo Food - Todos los derechos reservados</p>
-    </footer>
-</section>
-<script src="des.js"></script>
-
-
+    <script src="des.js"></script>
 </body>
 </html>

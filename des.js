@@ -4,7 +4,7 @@
 function scrollMenu(direction) {
     const container = document.getElementById("menuScroll");
     container.scrollBy({
-        left: direction * 250,
+        left: direction * 260,
         behavior: "smooth"
     });
 }
@@ -16,11 +16,13 @@ let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
 let usuario = JSON.parse(localStorage.getItem("usuario")) || null;
 let historial = JSON.parse(localStorage.getItem("historial")) || [];
 
+let productoActual = null; // para el modal de detalle
+
 /* =========================
    UTILIDADES
 ========================= */
 function formatearPrecio(num) {
-    return "$" + num.toLocaleString("es-CO");
+    return "$" + Number(num).toLocaleString("es-CO");
 }
 
 function mostrarToast(mensaje) {
@@ -63,6 +65,7 @@ function renderCarrito() {
                 <div class="info">
                     <h4>${item.nombre}</h4>
                     <span>${formatearPrecio(item.precio)}</span>
+                    ${item.comentario ? `<div class="comentario">📝 ${item.comentario}</div>` : ""}
                 </div>
                 <button class="btn-eliminar" onclick="eliminarDelCarrito(${i})">Eliminar</button>
             </div>
@@ -73,8 +76,12 @@ function renderCarrito() {
     btnPagar.disabled = false;
 }
 
-function agregarAlCarrito(nombre, precio) {
-    carrito.push({ nombre, precio: Number(precio) });
+function agregarAlCarrito(nombre, precio, comentario = "") {
+    carrito.push({ 
+        nombre, 
+        precio: Number(precio),
+        comentario: comentario.trim()
+    });
     guardarEstado();
     actualizarContador();
     mostrarToast(nombre + " agregado 🛒");
@@ -96,6 +103,26 @@ function abrirModal(id) {
 
 function cerrarModal(id) {
     document.getElementById(id).classList.remove("activo");
+}
+
+/* =========================
+   DETALLE DE PRODUCTO
+========================= */
+function abrirDetalleProducto(card) {
+    productoActual = {
+        nombre: card.dataset.nombre,
+        precio: card.dataset.precio,
+        desc: card.dataset.desc,
+        img: card.querySelector("img").src
+    };
+
+    document.getElementById("productoTitulo").textContent = productoActual.nombre;
+    document.getElementById("productoImagen").src = productoActual.img;
+    document.getElementById("productoDesc").textContent = productoActual.desc;
+    document.getElementById("productoPrecio").textContent = formatearPrecio(productoActual.precio);
+    document.getElementById("comentarioProducto").value = "";
+
+    abrirModal("modalProducto");
 }
 
 /* =========================
@@ -123,7 +150,7 @@ function renderPerfil() {
         historialHTML = "<p style='color:#888; font-size:14px;'>Aún no tienes pedidos</p>";
     } else {
         historialHTML = historial.slice().reverse().map(p => `
-            <div class="pedido">
+            <div class="pedido" style="background:#fff8f0; padding:10px 12px; border-radius:12px; margin-bottom:8px; font-size:14px;">
                 <strong>${p.fecha}</strong><br>
                 ${p.items.join(", ")} — ${formatearPrecio(p.total)}
             </div>
@@ -131,16 +158,18 @@ function renderPerfil() {
     }
 
     cont.innerHTML = `
-        <div class="perfil-info">
-            <div class="avatar">${iniciales}</div>
+        <div style="text-align:center;">
+            <div style="width:70px;height:70px;background:linear-gradient(135deg,#ff3c00,#ff7a00);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:28px;margin:0 auto 14px;">
+                ${iniciales}
+            </div>
             <h3>${usuario.nombre}</h3>
-            <p>${usuario.email}</p>
+            <p style="color:#666; margin-bottom:16px;">${usuario.email}</p>
         </div>
-        <div class="historial">
-            <h4>Historial de pedidos</h4>
+        <div>
+            <h4 style="color:#ff3c00; margin-bottom:10px;">Historial de pedidos</h4>
             ${historialHTML}
         </div>
-        <button class="btn-cerrar-sesion" id="btnCerrarSesion">Cerrar sesión</button>
+        <button class="btn-primario" style="margin-top:18px; background:#eee; color:#333;" id="btnCerrarSesion">Cerrar sesión</button>
     `;
 
     document.getElementById("btnCerrarSesion").onclick = () => {
@@ -157,14 +186,30 @@ function renderPerfil() {
 document.addEventListener("DOMContentLoaded", () => {
     actualizarContador();
 
-    // Botones agregar
-    document.querySelectorAll(".btn-agregar").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const card = btn.closest(".card");
-            const nombre = card.dataset.nombre;
-            const precio = card.dataset.precio;
-            agregarAlCarrito(nombre, precio);
+    // Clic en toda la tarjeta → abrir detalle
+    document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", (e) => {
+            // Si hace clic en el botón "Agregar", no abrir modal
+            if (e.target.classList.contains("btn-agregar")) return;
+            abrirDetalleProducto(card);
         });
+    });
+
+    // Botón Agregar rápido (sin personalización)
+    document.querySelectorAll(".btn-agregar").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const card = btn.closest(".card");
+            agregarAlCarrito(card.dataset.nombre, card.dataset.precio);
+        });
+    });
+
+    // Agregar desde el modal de detalle (con comentario)
+    document.getElementById("btnAgregarDesdeModal").addEventListener("click", () => {
+        if (!productoActual) return;
+        const comentario = document.getElementById("comentarioProducto").value;
+        agregarAlCarrito(productoActual.nombre, productoActual.precio, comentario);
+        cerrarModal("modalProducto");
     });
 
     // Abrir carrito
@@ -211,25 +256,35 @@ document.addEventListener("DOMContentLoaded", () => {
         abrirModal("modalPago");
     });
 
+    // Mostrar/ocultar campos de tarjeta
+    document.querySelectorAll('input[name="metodo"]').forEach(radio => {
+        radio.addEventListener("change", () => {
+            const campos = document.getElementById("camposTarjeta");
+            campos.style.display = radio.value === "tarjeta" ? "block" : "none";
+        });
+    });
+
     // Formulario de pago
     document.getElementById("formPago").addEventListener("submit", (e) => {
         e.preventDefault();
+        const metodo = document.querySelector('input[name="metodo"]:checked').value;
         const total = carrito.reduce((s, i) => s + i.precio, 0);
-        const items = carrito.map(i => i.nombre);
+        const items = carrito.map(i => i.nombre + (i.comentario ? ` (${i.comentario})` : ""));
 
         historial.push({
             fecha: new Date().toLocaleString("es-CO"),
             items,
-            total
+            total,
+            metodo
         });
 
         carrito = [];
         guardarEstado();
         actualizarContador();
-
         cerrarModal("modalPago");
-        mostrarToast("¡Pago exitoso! Gracias por tu compra 🎉");
+        mostrarToast(`¡Pago con ${metodo} exitoso! Gracias 🎉`);
         e.target.reset();
+        document.getElementById("camposTarjeta").style.display = "none";
     });
 
     // Login
@@ -237,14 +292,13 @@ document.addEventListener("DOMContentLoaded", () => {
         e.preventDefault();
         const nombre = document.getElementById("loginNombre").value.trim();
         const email = document.getElementById("loginEmail").value.trim();
-
         usuario = { nombre, email };
         guardarEstado();
         cerrarModal("modalLogin");
         mostrarToast("Bienvenido/a, " + nombre);
     });
 
-    // Buscador simple
+    // Buscador
     document.getElementById("btnBuscar").addEventListener("click", () => {
         const q = document.getElementById("buscador").value.toLowerCase().trim();
         document.querySelectorAll(".card").forEach(card => {

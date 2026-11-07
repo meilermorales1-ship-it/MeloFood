@@ -3,85 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Melo Food</title>
+    <title>Melo Food | Comidas Rápidas</title>
     <link rel="stylesheet" href="my.css">
 </head>
 <body>
+    <!-- HEADER -->
     <header class="header">
-        <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logotipo" class="logo-img">
+        <div class="header-top">
+            <div class="logo-area">
+                <img src="img/Logoh.jpg" alt="Melo Food" class="logo-img">
+                <span class="logo-text">Melo Food</span>
+            </div>
 
-        <nav class="nav">
-            <ul class="nav-list">
-                <li class="nav-item"><a href="#inicio" class="nav-link">Inicio</a></li>
-                <li class="nav-item"><a href="#menu" class="nav-link">Menú</a></li>
-                <li class="nav-item"><a href="#informacion" class="nav-link">Información</a></li>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="#inicio" class="nav-link">Inicio</a></li>
+                    <li><a href="#menu" class="nav-link">Menú</a></li>
+                    <li><a href="#informacion" class="nav-link">Información</a></li>
+                </ul>
+            </nav>
 
-                <li class="nav-item">
-                    <a href="#" class="nav-link cart-link" id="abrirCarrito">
-                        <img src="img/hd_restoration_result_image.png" alt="Carrito" class="icon">
-                        <span id="contadorCarrito" class="contador">0</span>
-                    </a>
-                </li>
+            <div class="header-actions">
+                <form class="search-form" onsubmit="return false;">
+                    <input type="search" id="buscador" placeholder="Buscar producto..." class="search-input">
+                    <button type="button" class="search-button" id="btnBuscar">Buscar</button>
+                </form>
 
-                <li class="nav-item">
-                    <a href="#" class="nav-link" id="abrirPerfil">
-                        <img src="img/icono 1.png" alt="Perfil" class="icon">
-                    </a>
-                </li>
-            </ul>
+                <a href="#" class="icon-btn cart-link" id="abrirCarrito" title="Carrito">
+                    <img src="img/hd_restoration_result_image.png" alt="Carrito" class="icon">
+                    <span id="contadorCarrito" class="contador">0</span>
+                </a>
 
-            <form class="search-form" onsubmit="return false;">
-                <input type="search" id="buscador" placeholder="Buscar..." class="search-input">
-                <button type="button" class="search-button" id="btnBuscar">Buscar</button>
-            </form>
-        </nav>
-
-        <hr>
-
-        <section class="hero" id="inicio">
-            <h1 class="title">Melo Food</h1>
-            <p class="description">
-                ¿Tienes hambre y poco tiempo? En Melo Food creemos que la comida rápida no tiene por qué perder calidad ni sabor.
-            </p>
-            <img src="img/Hamburguesa artístic.png" class="hero-img" alt="Hamburguesa">
-        </section>
+                <a href="#" class="icon-btn" id="abrirPerfil" title="Mi perfil">
+                    <img src="img/icono 1.png" alt="Perfil" class="icon">
+                </a>
+            </div>
+        </div>
     </header>
 
-    <hr>
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <h1 class="title">Melo Food</h1>
+            <p class="description">
+                ¿Tienes hambre y poco tiempo?<br>
+                En Melo Food creemos que la comida rápida no tiene por qué perder calidad ni sabor.
+            </p>
+            <a href="#menu" class="btn-hero">Ver Menú →</a>
+        </div>
+        <div class="hero-image-wrapper">
+            <img src="img/Hamburguesa artístic.png" class="hero-img" alt="Hamburguesa Melo Food">
+        </div>
+    </section>
 
     <!-- MENÚ -->
     <section class="menu-section" id="menu">
-        <h2 class="menu-title">Especialidades del Menú</h2>
+        <h2 class="section-title">Especialidades del Menú</h2>
+        <p class="section-subtitle">Haz clic en cualquier producto para ver detalles y personalizarlo</p>
 
         <div class="menu-wrapper">
             <button class="scroll-btn left" onclick="scrollMenu(-1)">❮</button>
-
+            
             <div class="menu-scroll" id="menuScroll">
-                <div class="card" data-nombre="Hamburguesa" data-precio="22000">
+                <!-- Productos -->
+                <div class="card" data-id="1" data-nombre="Hamburguesa Clásica" data-precio="22000" data-desc="Carne 150g, queso cheddar, lechuga, tomate, cebolla y salsa especial de la casa.">
                     <img src="img/hamburguesa 1.jpeg" alt="Hamburguesa">
-                    <h3>Hamburguesa</h3>
-                    <p>$22.000</p>
+                    <h3>Hamburguesa Clásica</h3>
+                    <p class="precio">$22.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-nombre="Pizza" data-precio="7000">
+                <div class="card" data-id="2" data-nombre="Pizza Personal" data-precio="7000" data-desc="Pizza individual con salsa de tomate, queso mozzarella y pepperoni.">
                     <img src="img/pizza.jpeg" alt="Pizza">
-                    <h3>Pizza</h3>
-                    <p>$7.000</p>
+                    <h3>Pizza Personal</h3>
+                    <p class="precio">$7.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-nombre="Salchipapa" data-precio="18000">
+                <div class="card" data-id="3" data-nombre="Salchipapa Especial" data-precio="18000" data-desc="Papas fritas, salchicha, queso gratinado, salsa de la casa y ripio.">
                     <img src="img/salchipapa.jpeg" alt="Salchipapa">
-                    <h3>Salchipapa</h3>
-                    <p>$18.000</p>
+                    <h3>Salchipapa Especial</h3>
+                    <p class="precio">$18.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-nombre="Perro" data-precio="18000">
+                <div class="card" data-id="4" data-nombre="Perro Caliente" data-precio="18000" data-desc="Pan suave, salchicha americana, queso, papitas y salsas a elección.">
                     <img src="img/perro.jpeg" alt="Perro">
-                    <h3>Perro</h3>
-                    <p>$18.000</p>
+                    <h3>Perro Caliente</h3>
+                    <p class="precio">$18.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
             </div>
@@ -92,34 +101,54 @@
 
     <!-- INFORMACIÓN -->
     <section class="informacion-section" id="informacion">
-        <h2 class="informacion-title">Información</h2>
-
-        <div class="logo-container">
-            <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logo Melo Food" class="logo">
+        <h2 class="section-title">Sobre Nosotros</h2>
+        
+        <div class="info-content">
+            <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logo Melo Food" class="info-logo">
+            
+            <div class="info-text">
+                <p>
+                    En <strong>Melo Food</strong> nos especializamos en ofrecer las mejores comidas rápidas con ingredientes frescos y de alta calidad. Nuestro objetivo es brindarte una experiencia deliciosa, rápida y accesible.
+                </p>
+                <p>
+                    Nos apasiona la buena comida y trabajamos cada día para mejorar nuestro servicio, garantizando sabor, rapidez y satisfacción.
+                </p>
+            </div>
         </div>
 
-        <h3 class="sobre-nosotros">Sobre Nosotros</h3>
-        <p>
-            En <strong>Melo Food</strong> nos especializamos en ofrecer las mejores comidas rápidas con
-            ingredientes frescos y de alta calidad. Nuestro objetivo es brindarte una experiencia deliciosa,
-            rápida y accesible, ideal para cualquier momento del día.
-        </p>
-        <p>
-            Nos apasiona la buena comida y trabajamos cada día para mejorar nuestro servicio,
-            garantizando sabor, rapidez y satisfacción para todos nuestros clientes.
-        </p>
-
-        <h3>Contacto</h3>
-        <p>📍 Dirección: Bucaramanga</p>
-        <p>📞 Teléfono: 300 000 0000</p>
-        <p>📧 Email: melofood@gmail.com</p>
-
-        <footer class="footer">
-            <p>© 2026 Melo Food - Todos los derechos reservados</p>
-        </footer>
+        <div class="contacto">
+            <h3>Contacto</h3>
+            <p>📍 Bucaramanga, Colombia</p>
+            <p>📞 300 000 0000</p>
+            <p>✉️ melofood@gmail.com</p>
+        </div>
     </section>
 
-    <!-- ===================== MODALES ===================== -->
+    <footer class="footer">
+        <p>© 2026 Melo Food — Todos los derechos reservados</p>
+    </footer>
+
+    <!-- ========== MODALES ========== -->
+
+    <!-- DETALLE DE PRODUCTO -->
+    <div class="modal-overlay" id="modalProducto">
+        <div class="modal modal-producto">
+            <div class="modal-header">
+                <h2 id="productoTitulo">Producto</h2>
+                <button class="cerrar-modal" data-cerrar="modalProducto">✕</button>
+            </div>
+            <div class="modal-body">
+                <img id="productoImagen" src="" alt="" class="producto-img-grande">
+                <p id="productoDesc" class="producto-desc"></p>
+                <p class="producto-precio">Precio: <strong id="productoPrecio"></strong></p>
+
+                <label for="comentarioProducto">¿Cómo lo quieres? (opcional)</label>
+                <textarea id="comentarioProducto" rows="3" placeholder="Ej: Sin cebolla, extra queso, bien asada..."></textarea>
+
+                <button class="btn-primario" id="btnAgregarDesdeModal">Agregar al carrito</button>
+            </div>
+        </div>
+    </div>
 
     <!-- CARRITO -->
     <div class="modal-overlay" id="modalCarrito">
@@ -142,26 +171,46 @@
     <div class="modal-overlay" id="modalPago">
         <div class="modal">
             <div class="modal-header">
-                <h2>💳 Pago</h2>
+                <h2>💳 Método de Pago</h2>
                 <button class="cerrar-modal" data-cerrar="modalPago">✕</button>
             </div>
             <div class="modal-body">
                 <p class="resumen-pago">Total a pagar: <strong id="totalPago">$0</strong></p>
+
+                <div class="metodos-pago">
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="nequi" checked>
+                        <span>Nequi</span>
+                    </label>
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="daviplata">
+                        <span>Daviplata</span>
+                    </label>
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="paypal">
+                        <span>PayPal</span>
+                    </label>
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="tarjeta">
+                        <span>Tarjeta de crédito/débito</span>
+                    </label>
+                </div>
+
                 <form id="formPago">
-                    <label>Nombre en la tarjeta</label>
-                    <input type="text" required placeholder="Como aparece en la tarjeta">
-
-                    <label>Número de tarjeta</label>
-                    <input type="text" required placeholder="1234 5678 9012 3456" maxlength="19">
-
-                    <div class="fila-pago">
-                        <div>
-                            <label>Vencimiento</label>
-                            <input type="text" required placeholder="MM/AA" maxlength="5">
-                        </div>
-                        <div>
-                            <label>CVV</label>
-                            <input type="text" required placeholder="123" maxlength="4">
+                    <div id="camposTarjeta" style="display:none;">
+                        <label>Nombre en la tarjeta</label>
+                        <input type="text" placeholder="Como aparece en la tarjeta">
+                        <label>Número de tarjeta</label>
+                        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19">
+                        <div class="fila-pago">
+                            <div>
+                                <label>Vencimiento</label>
+                                <input type="text" placeholder="MM/AA" maxlength="5">
+                            </div>
+                            <div>
+                                <label>CVV</label>
+                                <input type="text" placeholder="123" maxlength="4">
+                            </div>
                         </div>
                     </div>
 
@@ -182,10 +231,8 @@
                 <form id="formLogin">
                     <label>Nombre</label>
                     <input type="text" id="loginNombre" required placeholder="Tu nombre">
-
                     <label>Email</label>
                     <input type="email" id="loginEmail" required placeholder="correo@ejemplo.com">
-
                     <button type="submit" class="btn-primario">Entrar</button>
                 </form>
                 <p class="texto-ayuda">Solo para demostración. No se guarda en un servidor real.</p>
@@ -200,9 +247,7 @@
                 <h2>👤 Mi Perfil</h2>
                 <button class="cerrar-modal" data-cerrar="modalPerfil">✕</button>
             </div>
-            <div class="modal-body" id="contenidoPerfil">
-                <!-- Se llena con JS -->
-            </div>
+            <div class="modal-body" id="contenidoPerfil"></div>
         </div>
     </div>
 

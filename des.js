@@ -1,3 +1,4 @@
+
 /* =========================
    SCROLL MENÚ
 ========================= */
@@ -16,7 +17,7 @@ let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
 let usuario = JSON.parse(localStorage.getItem("usuario")) || null;
 let historial = JSON.parse(localStorage.getItem("historial")) || [];
 
-let productoActual = null; // para el modal de detalle
+let productoActual = null;
 
 /* =========================
    UTILIDADES
@@ -58,8 +59,10 @@ function renderCarrito() {
     }
 
     let total = 0;
+
     lista.innerHTML = carrito.map((item, i) => {
-        total += item.precio;
+        total += Number(item.precio);
+
         return `
             <div class="item-carrito">
                 <div class="info">
@@ -76,12 +79,14 @@ function renderCarrito() {
     btnPagar.disabled = false;
 }
 
-function agregarAlCarrito(nombre, precio, comentario = "") {
-    carrito.push({ 
-        nombre, 
+function agregarAlCarrito(id, nombre, precio, comentario = "") {
+    carrito.push({
+        id: Number(id),
+        nombre,
         precio: Number(precio),
         comentario: comentario.trim()
     });
+
     guardarEstado();
     actualizarContador();
     mostrarToast(nombre + " agregado 🛒");
@@ -110,6 +115,7 @@ function cerrarModal(id) {
 ========================= */
 function abrirDetalleProducto(card) {
     productoActual = {
+        id: card.dataset.id,
         nombre: card.dataset.nombre,
         precio: card.dataset.precio,
         desc: card.dataset.desc,
@@ -136,10 +142,12 @@ function renderPerfil() {
             <p style="text-align:center; margin-bottom:16px;">No has iniciado sesión</p>
             <button class="btn-primario" id="btnIrLogin">Iniciar sesión</button>
         `;
+
         document.getElementById("btnIrLogin").onclick = () => {
             cerrarModal("modalPerfil");
             abrirModal("modalLogin");
         };
+
         return;
     }
 
@@ -184,31 +192,45 @@ function renderPerfil() {
    INICIALIZACIÓN
 ========================= */
 document.addEventListener("DOMContentLoaded", () => {
+
     actualizarContador();
 
     // Clic en toda la tarjeta → abrir detalle
     document.querySelectorAll(".card").forEach(card => {
         card.addEventListener("click", (e) => {
-            // Si hace clic en el botón "Agregar", no abrir modal
             if (e.target.classList.contains("btn-agregar")) return;
             abrirDetalleProducto(card);
         });
     });
 
-    // Botón Agregar rápido (sin personalización)
+    // Botón Agregar rápido
     document.querySelectorAll(".btn-agregar").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
+
             const card = btn.closest(".card");
-            agregarAlCarrito(card.dataset.nombre, card.dataset.precio);
+
+            agregarAlCarrito(
+                card.dataset.id,
+                card.dataset.nombre,
+                card.dataset.precio
+            );
         });
     });
 
-    // Agregar desde el modal de detalle (con comentario)
+    // Agregar desde el modal de detalle
     document.getElementById("btnAgregarDesdeModal").addEventListener("click", () => {
         if (!productoActual) return;
+
         const comentario = document.getElementById("comentarioProducto").value;
-        agregarAlCarrito(productoActual.nombre, productoActual.precio, comentario);
+
+        agregarAlCarrito(
+            productoActual.id,
+            productoActual.nombre,
+            productoActual.precio,
+            comentario
+        );
+
         cerrarModal("modalProducto");
     });
 
@@ -250,13 +272,18 @@ document.addEventListener("DOMContentLoaded", () => {
             mostrarToast("Inicia sesión para pagar");
             return;
         }
-        const total = carrito.reduce((s, i) => s + i.precio, 0);
+
+        if (carrito.length === 0) return;
+
+        const total = carrito.reduce((s, i) => s + Number(i.precio), 0);
+
         document.getElementById("totalPago").textContent = formatearPrecio(total);
+
         cerrarModal("modalCarrito");
         abrirModal("modalPago");
     });
 
-    // Mostrar/ocultar campos de tarjeta
+    // Mostrar / ocultar campos de tarjeta
     document.querySelectorAll('input[name="metodo"]').forEach(radio => {
         radio.addEventListener("change", () => {
             const campos = document.getElementById("camposTarjeta");
@@ -264,35 +291,115 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Formulario de pago
-    document.getElementById("formPago").addEventListener("submit", (e) => {
+    // Formulario de pago y envío del pedido a PHP
+    document.getElementById("formPago").addEventListener("submit", async (e) => {
         e.preventDefault();
-        const metodo = document.querySelector('input[name="metodo"]:checked').value;
-        const total = carrito.reduce((s, i) => s + i.precio, 0);
-        const items = carrito.map(i => i.nombre + (i.comentario ? ` (${i.comentario})` : ""));
 
-        historial.push({
-            fecha: new Date().toLocaleString("es-CO"),
-            items,
-            total,
-            metodo
-        });
+        if (!usuario || carrito.length === 0) {
+            mostrarToast("No hay un usuario o pedido válido");
+            return;
+        }
 
-        carrito = [];
-        guardarEstado();
-        actualizarContador();
-        cerrarModal("modalPago");
-        mostrarToast(`¡Pago con ${metodo} exitoso! Gracias 🎉`);
-        e.target.reset();
-        document.getElementById("camposTarjeta").style.display = "none";
+        const radioMetodo = document.querySelector('input[name="metodo"]:checked');
+
+        if (!radioMetodo) {
+            mostrarToast("Selecciona un método de pago");
+            return;
+        }
+
+        const metodo = radioMetodo.value;
+
+        // Comprobar que los productos tengan ID
+        const productosSinId = carrito.some(item =>
+            !Number.isInteger(Number(item.id)) || Number(item.id) <= 0
+        );
+
+        if (productosSinId) {
+            mostrarToast("Hay productos sin ID. Revisa el menú.");
+            return;
+        }
+
+        const total = carrito.reduce((s, i) => s + Number(i.precio), 0);
+
+        const datosPedido = {
+            usuario: {
+                nombre: usuario.nombre,
+                email: usuario.email
+            },
+            productos: carrito.map(item => ({
+                id: Number(item.id),
+                nombre: item.nombre,
+                precio: Number(item.precio),
+                comentario: item.comentario || ""
+            })),
+            metodo: metodo,
+            total: total
+        };
+
+        const btnConfirmar = e.target.querySelector('[type="submit"]');
+
+        if (btnConfirmar) {
+            btnConfirmar.disabled = true;
+        }
+
+        try {
+            const respuesta = await fetch("guardar_pedido.php", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(datosPedido)
+            });
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(resultado.message || "No se pudo guardar el pedido");
+            }
+
+            const items = carrito.map(i =>
+                i.nombre + (i.comentario ? ` (${i.comentario})` : "")
+            );
+
+            historial.push({
+                fecha: new Date().toLocaleString("es-CO"),
+                items,
+                total,
+                metodo
+            });
+
+            carrito = [];
+
+            guardarEstado();
+            actualizarContador();
+
+            cerrarModal("modalPago");
+
+            mostrarToast("¡Pedido guardado correctamente! 🎉");
+
+            e.target.reset();
+
+            document.getElementById("camposTarjeta").style.display = "none";
+
+        } catch (error) {
+            console.error("Error al guardar pedido:", error);
+            mostrarToast(error.message || "Error al guardar el pedido");
+        } finally {
+            if (btnConfirmar) {
+                btnConfirmar.disabled = false;
+            }
+        }
     });
 
     // Login
     document.getElementById("formLogin").addEventListener("submit", (e) => {
         e.preventDefault();
+
         const nombre = document.getElementById("loginNombre").value.trim();
         const email = document.getElementById("loginEmail").value.trim();
+
         usuario = { nombre, email };
+
         guardarEstado();
         cerrarModal("modalLogin");
         mostrarToast("Bienvenido/a, " + nombre);
@@ -301,9 +408,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // Buscador
     document.getElementById("btnBuscar").addEventListener("click", () => {
         const q = document.getElementById("buscador").value.toLowerCase().trim();
+
         document.querySelectorAll(".card").forEach(card => {
             const nombre = card.dataset.nombre.toLowerCase();
             card.style.display = nombre.includes(q) || q === "" ? "block" : "none";
         });
     });
+
 });

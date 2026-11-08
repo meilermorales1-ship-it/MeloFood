@@ -170,58 +170,64 @@ include("conexion.php");
         </div>
     </div>
 
-    <!-- PAGO -->
-    <div class="modal-overlay" id="modalPago">
-        <div class="modal">
-            <div class="modal-header">
-                <h2>💳 Método de Pago</h2>
-                <button class="cerrar-modal" data-cerrar="modalPago">✕</button>
+   
+<!-- PAGO SIMULADO -->
+<div class="modal-overlay" id="modalPago">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>💳 Método de Pago</h2>
+            <button class="cerrar-modal" data-cerrar="modalPago">✕</button>
+        </div>
+
+        <div class="modal-body">
+            <p class="resumen-pago">
+                Total del pedido: <strong id="totalPago">$0</strong>
+            </p>
+
+            <p class="texto-ayuda">
+                Selecciona un método de pago para registrar tu pedido.
+                Esta es una demostración: no se realizará ningún cobro.
+            </p>
+
+            <div class="metodos-pago">
+                <label class="metodo-pago">
+                    <input type="radio" name="metodo" value="nequi" checked>
+                    <span>Nequi</span>
+                </label>
+
+                <label class="metodo-pago">
+                    <input type="radio" name="metodo" value="daviplata">
+                    <span>Daviplata</span>
+                </label>
+
+                <label class="metodo-pago">
+                    <input type="radio" name="metodo" value="paypal">
+                    <span>PayPal</span>
+                </label>
+
+                <label class="metodo-pago">
+                    <input type="radio" name="metodo" value="tarjeta">
+                    <span>Tarjeta de crédito/débito</span>
+                </label>
             </div>
-            <div class="modal-body">
-                <p class="resumen-pago">Total a pagar: <strong id="totalPago">$0</strong></p>
 
-                <div class="metodos-pago">
-                    <label class="metodo-pago">
-                        <input type="radio" name="metodo" value="nequi" checked>
-                        <span>Nequi</span>
-                    </label>
-                    <label class="metodo-pago">
-                        <input type="radio" name="metodo" value="daviplata">
-                        <span>Daviplata</span>
-                    </label>
-                    <label class="metodo-pago">
-                        <input type="radio" name="metodo" value="paypal">
-                        <span>PayPal</span>
-                    </label>
-                    <label class="metodo-pago">
-                        <input type="radio" name="metodo" value="tarjeta">
-                        <span>Tarjeta de crédito/débito</span>
-                    </label>
-                </div>
-
-                <form id="formPago">
-                    <div id="camposTarjeta" style="display:none;">
-                        <label>Nombre en la tarjeta</label>
-                        <input type="text" placeholder="Como aparece en la tarjeta">
-                        <label>Número de tarjeta</label>
-                        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19">
-                        <div class="fila-pago">
-                            <div>
-                                <label>Vencimiento</label>
-                                <input type="text" placeholder="MM/AA" maxlength="5">
-                            </div>
-                            <div>
-                                <label>CVV</label>
-                                <input type="text" placeholder="123" maxlength="4">
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-primario">Confirmar pago</button>
-                </form>
+            <div id="camposTarjeta" style="display:none;">
+                <p class="texto-ayuda">
+                    Método de tarjeta seleccionado.
+                    No ingreses números de tarjeta ni datos bancarios.
+                    El pago es únicamente simulado.
+                </p>
             </div>
+
+            <form id="formPago">
+                <button type="submit" class="btn-primario">
+                    Confirmar pedido
+                </button>
+            </form>
         </div>
     </div>
+</div>
+
 
     <!-- LOGIN -->
     <div class="modal-overlay" id="modalLogin">

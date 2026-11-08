@@ -1,12 +1,7 @@
 
 <?php
 
-$conexion = new mysqli(
-    "localhost",
-    "root",
-    "",
-    "melofood"
-);
+$conexion = new mysqli("localhost", "root", "", "melofood");
 
 if ($conexion->connect_error) {
     die("Error de conexión: " . $conexion->connect_error);

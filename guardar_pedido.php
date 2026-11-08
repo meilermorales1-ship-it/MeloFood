@@ -1,15 +1,55 @@
-
 <?php
-header('Content-Type: application/json; charset=utf-8');
 
-require_once "conexion.php";
+ob_start();
+
+header('Content-Type: application/json; charset=utf-8');
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+$transaccionIniciada = false;
+$conexion = null;
+
+// Capturar errores fatales para intentar devolver JSON
+register_shutdown_function(function () {
+    $error = error_get_last();
+
+    if ($error !== null && in_array($error['type'], [
+        E_ERROR,
+        E_PARSE,
+        E_CORE_ERROR,
+        E_COMPILE_ERROR
+    ], true)) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo json_encode([
+            "success" => false,
+            "message" => "Error interno de PHP: " . $error['message']
+        ]);
+    }
+});
 
 try {
-    // Recibir los datos enviados desde JavaScript
-    $datos = json_decode(file_get_contents("php://input"), true);
 
-    if (!$datos) {
-        throw new Exception("No se recibieron datos válidos.");
+    // Conectar con la base de datos
+    require_once __DIR__ . "/conexion.php";
+
+    if (!isset($conexion) || $conexion->connect_error) {
+        throw new Exception("No se pudo conectar con la base de datos.");
+    }
+
+    // Recibir datos enviados desde JavaScript
+    $contenido = file_get_contents("php://input");
+    $datos = json_decode($contenido, true);
+
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($datos)) {
+        throw new Exception("Los datos recibidos no son válidos.");
     }
 
     $usuario = $datos["usuario"] ?? [];
@@ -33,9 +73,11 @@ try {
         throw new Exception("El método de pago no es válido.");
     }
 
+    // Iniciar transacción
     $conexion->begin_transaction();
+    $transaccionIniciada = true;
 
-    // Buscar al cliente por su correo
+    // Buscar cliente por correo
     $consultaCliente = $conexion->prepare(
         "SELECT id_cliente FROM cliente WHERE email = ? LIMIT 1"
     );
@@ -46,9 +88,9 @@ try {
     $resultadoCliente = $consultaCliente->get_result();
 
     if ($fila = $resultadoCliente->fetch_assoc()) {
+
         $idCliente = (int)$fila["id_cliente"];
 
-        // Actualizar el nombre del cliente
         $actualizarCliente = $conexion->prepare(
             "UPDATE cliente SET nombre = ? WHERE id_cliente = ?"
         );
@@ -57,7 +99,7 @@ try {
         $actualizarCliente->execute();
 
     } else {
-        // Registrar un nuevo cliente
+
         $insertarCliente = $conexion->prepare(
             "INSERT INTO cliente (nombre, email) VALUES (?, ?)"
         );
@@ -68,7 +110,7 @@ try {
         $idCliente = $conexion->insert_id;
     }
 
-    // Preparar los detalles y calcular el total desde la base de datos
+    // Consultar productos y calcular total desde MySQL
     $detalles = [];
     $total = 0;
 
@@ -77,6 +119,7 @@ try {
     );
 
     foreach ($productos as $producto) {
+
         $idProducto = filter_var(
             $producto["id"] ?? null,
             FILTER_VALIDATE_INT
@@ -93,15 +136,18 @@ try {
         $filaProducto = $resultadoProducto->fetch_assoc();
 
         if (!$filaProducto) {
-            throw new Exception("Uno de los productos no existe.");
+            throw new Exception(
+                "El producto con ID $idProducto no existe."
+            );
         }
 
         $precio = (float)$filaProducto["precio"];
-        $comentario = trim($producto["comentario"] ?? "");
 
         if ($precio < 0) {
-            throw new Exception("El precio de un producto no es válido.");
+            throw new Exception("El precio del producto no es válido.");
         }
+
+        $comentario = trim($producto["comentario"] ?? "");
 
         $detalles[] = [
             "id_producto" => $idProducto,
@@ -109,11 +155,10 @@ try {
             "comentario" => $comentario
         ];
 
-        // Cada elemento del carrito se guarda como una unidad
         $total += $precio;
     }
 
-    // Registrar el pedido
+    // Registrar pedido
     $estado = "Pendiente";
 
     $insertarPedido = $conexion->prepare(
@@ -134,7 +179,7 @@ try {
 
     $idPedido = $conexion->insert_id;
 
-    // Registrar los productos del pedido
+    // Registrar detalles
     $insertarDetalle = $conexion->prepare(
         "INSERT INTO detalle_pedido
         (id_pedido, id_producto, cantidad, precio_unitario, comentario)
@@ -142,6 +187,7 @@ try {
     );
 
     foreach ($detalles as $detalle) {
+
         $idProducto = $detalle["id_producto"];
         $precio = $detalle["precio"];
         $comentario = $detalle["comentario"];
@@ -157,7 +203,13 @@ try {
         $insertarDetalle->execute();
     }
 
+    // Confirmar transacción
     $conexion->commit();
+    $transaccionIniciada = false;
+
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
 
     echo json_encode([
         "success" => true,
@@ -167,8 +219,16 @@ try {
 
 } catch (Throwable $e) {
 
-    if (isset($conexion) && $conexion->connect_errno === 0) {
-        $conexion->rollback();
+    if ($transaccionIniciada && $conexion instanceof mysqli) {
+        try {
+            $conexion->rollback();
+        } catch (Throwable $errorRollback) {
+            error_log($errorRollback->getMessage());
+        }
+    }
+
+    while (ob_get_level() > 0) {
+        ob_end_clean();
     }
 
     http_response_code(400);
@@ -178,4 +238,3 @@ try {
         "message" => $e->getMessage()
     ]);
 }
-?>

@@ -291,6 +291,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+  
     // Formulario de pago y envío del pedido a PHP
     document.getElementById("formPago").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -309,7 +310,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const metodo = radioMetodo.value;
 
-        // Comprobar que los productos tengan ID
         const productosSinId = carrito.some(item =>
             !Number.isInteger(Number(item.id)) || Number(item.id) <= 0
         );
@@ -319,7 +319,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const total = carrito.reduce((s, i) => s + Number(i.precio), 0);
+        const total = carrito.reduce(
+            (s, i) => s + Number(i.precio), 0
+        );
 
         const datosPedido = {
             usuario: {
@@ -351,12 +353,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify(datosPedido)
             });
 
-            const resultado = await respuesta.json();
+            // Leer primero la respuesta como texto
+            const textoRespuesta = await respuesta.text();
 
-            if (!respuesta.ok || !resultado.success) {
-                throw new Error(resultado.message || "No se pudo guardar el pedido");
+            console.log("ESTADO HTTP:", respuesta.status);
+            console.log("RESPUESTA DE PHP:", textoRespuesta);
+
+            // Convertir el texto a JSON
+            let resultado;
+
+            try {
+                resultado = JSON.parse(textoRespuesta);
+            } catch (errorJSON) {
+                console.error("Error al convertir la respuesta:", errorJSON);
+
+                throw new Error(
+                    "PHP no devolvió un JSON válido. Revisa la consola (F12) para ver la respuesta."
+                );
             }
 
+            // Comprobar que PHP haya guardado el pedido
+            if (!respuesta.ok || !resultado.success) {
+                throw new Error(
+                    resultado.message || "No se pudo guardar el pedido."
+                );
+            }
+
+            // Guardar historial local únicamente después de confirmar
             const items = carrito.map(i =>
                 i.nombre + (i.comentario ? ` (${i.comentario})` : "")
             );
@@ -375,15 +398,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
             cerrarModal("modalPago");
 
-            mostrarToast("¡Pedido guardado correctamente! 🎉");
+            mostrarToast(
+                "¡Pedido guardado correctamente! Número: " +
+                resultado.pedido_id
+            );
 
             e.target.reset();
 
             document.getElementById("camposTarjeta").style.display = "none";
 
         } catch (error) {
-            console.error("Error al guardar pedido:", error);
+            console.error("ERROR AL GUARDAR PEDIDO:", error);
             mostrarToast(error.message || "Error al guardar el pedido");
+
         } finally {
             if (btnConfirmar) {
                 btnConfirmar.disabled = false;

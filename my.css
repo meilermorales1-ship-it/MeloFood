@@ -1,3 +1,4 @@
+
 /* ===== RESET & BASE ===== */
 * {
     margin: 0;
@@ -238,7 +239,7 @@ body {
     gap: 22px;
     overflow-x: auto;
     scroll-behavior: smooth;
-    padding: 15px 10px;
+    padding: 15px 10px 25px;
     scrollbar-width: none;
 }
 
@@ -248,6 +249,8 @@ body {
 
 .card {
     min-width: 230px;
+    width: 230px;
+    flex-shrink: 0;
     background: white;
     border-radius: 20px;
     padding: 16px;
@@ -255,6 +258,8 @@ body {
     box-shadow: 0 8px 25px rgba(255, 100, 0, 0.12);
     transition: all 0.3s ease;
     cursor: pointer;
+    display: flex;
+    flex-direction: column;
 }
 
 .card:hover {
@@ -273,6 +278,10 @@ body {
 .card h3 {
     font-size: 1.15rem;
     margin-bottom: 6px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .card .precio {
@@ -292,6 +301,7 @@ body {
     cursor: pointer;
     transition: 0.25s;
     width: 100%;
+    margin-top: auto;
 }
 
 .btn-agregar:hover {
@@ -319,8 +329,13 @@ body {
     transform: translateY(-50%) scale(1.1);
 }
 
-.left { left: -10px; }
-.right { right: -10px; }
+.left {
+    left: -10px;
+}
+
+.right {
+    right: -10px;
+}
 
 /* ===== INFORMACIÓN ===== */
 .informacion-section {
@@ -444,7 +459,7 @@ body {
     border-top: 1px solid #eee;
 }
 
-/* Modal Producto */
+/* ===== MODAL PRODUCTO ===== */
 .modal-producto {
     max-width: 480px;
 }
@@ -472,6 +487,7 @@ body {
     color: #ff3c00;
 }
 
+/* ===== FORMULARIOS ===== */
 textarea {
     width: 100%;
     padding: 12px;
@@ -487,7 +503,7 @@ textarea:focus {
     border-color: #ff6a00;
 }
 
-/* Métodos de pago */
+/* ===== MÉTODOS DE PAGO ===== */
 .metodos-pago {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -552,6 +568,7 @@ input:focus {
     box-shadow: 0 0 0 3px rgba(255,106,0,0.15);
 }
 
+/* ===== BOTONES ===== */
 .btn-primario {
     background: linear-gradient(135deg, #ff3c00, #ff7a00);
     color: white;
@@ -575,6 +592,7 @@ input:focus {
     cursor: not-allowed;
 }
 
+/* ===== CARRITO ===== */
 .vacio {
     text-align: center;
     color: #888;
@@ -628,7 +646,7 @@ input:focus {
     text-align: center;
 }
 
-/* TOAST */
+/* ===== TOAST ===== */
 .toast {
     position: fixed;
     bottom: 30px;
@@ -650,7 +668,7 @@ input:focus {
     opacity: 1;
 }
 
-/* RESPONSIVE */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
     .header-top {
         flex-direction: column;
@@ -675,5 +693,34 @@ input:focus {
 
     .metodos-pago {
         grid-template-columns: 1fr;
+    }
+
+    .card {
+        min-width: 210px;
+        width: 210px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-list {
+        gap: 2px;
+    }
+
+    .nav-link {
+        padding: 8px 10px;
+        font-size: 0.9rem;
+    }
+
+    .header-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .search-input {
+        min-width: 150px;
+    }
+
+    .section-title {
+        font-size: 1.8rem;
     }
 }

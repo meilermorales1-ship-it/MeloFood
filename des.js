@@ -4,6 +4,9 @@
 ========================= */
 function scrollMenu(direction) {
     const container = document.getElementById("menuScroll");
+
+    if (!container) return;
+
     container.scrollBy({
         left: direction * 260,
         behavior: "smooth"
@@ -11,13 +14,14 @@ function scrollMenu(direction) {
 }
 
 /* =========================
-   ESTADO
+   ESTADO GENERAL
 ========================= */
 let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
 let usuario = JSON.parse(localStorage.getItem("usuario")) || null;
 let historial = JSON.parse(localStorage.getItem("historial")) || [];
 
 let productoActual = null;
+let productosCargados = [];
 
 /* =========================
    UTILIDADES
@@ -26,11 +30,27 @@ function formatearPrecio(num) {
     return "$" + Number(num).toLocaleString("es-CO");
 }
 
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[caracter]);
+}
+
 function mostrarToast(mensaje) {
     const toast = document.getElementById("toast");
+
+    if (!toast) return;
+
     toast.textContent = mensaje;
     toast.classList.add("mostrar");
-    setTimeout(() => toast.classList.remove("mostrar"), 2500);
+
+    setTimeout(() => {
+        toast.classList.remove("mostrar");
+    }, 2500);
 }
 
 function guardarEstado() {
@@ -40,10 +60,60 @@ function guardarEstado() {
 }
 
 /* =========================
+   LEER PRODUCTOS DEL HTML
+========================= */
+function cargarProductos() {
+    const tarjetas = document.querySelectorAll("#menuScroll .card");
+
+    productosCargados = Array.from(tarjetas).map(card => ({
+        id: card.dataset.id,
+        nombre: card.dataset.nombre,
+        precio: Number(card.dataset.precio),
+        descripcion: card.dataset.desc,
+        imagen: card.querySelector("img")?.getAttribute("src") || ""
+    }));
+
+    activarEventosProductos();
+}
+
+/* =========================
+   EVENTOS DE LOS PRODUCTOS
+========================= */
+function activarEventosProductos() {
+    const tarjetas = document.querySelectorAll("#menuScroll .card");
+
+    tarjetas.forEach(card => {
+        card.addEventListener("click", (e) => {
+            if (e.target.closest(".btn-agregar")) return;
+
+            abrirDetalleProducto(card);
+        });
+
+        const boton = card.querySelector(".btn-agregar");
+
+        if (boton) {
+            boton.addEventListener("click", (e) => {
+                e.stopPropagation();
+
+                agregarAlCarrito(
+                    card.dataset.id,
+                    card.dataset.nombre,
+                    card.dataset.precio
+                );
+            });
+        }
+    });
+}
+
+/* =========================
    CARRITO
 ========================= */
 function actualizarContador() {
-    document.getElementById("contadorCarrito").textContent = carrito.length;
+    const contador = document.getElementById("contadorCarrito");
+
+    if (contador) {
+        contador.textContent = carrito.length;
+    }
 }
 
 function renderCarrito() {
@@ -51,8 +121,12 @@ function renderCarrito() {
     const totalEl = document.getElementById("totalCarrito");
     const btnPagar = document.getElementById("btnPagar");
 
+    if (!lista || !totalEl || !btnPagar) return;
+
     if (carrito.length === 0) {
-        lista.innerHTML = '<p class="vacio">Tu carrito está vacío</p>';
+        lista.innerHTML =
+            '<p class="vacio">Tu carrito está vacío</p>';
+
         totalEl.textContent = "$0";
         btnPagar.disabled = true;
         return;
@@ -66,11 +140,20 @@ function renderCarrito() {
         return `
             <div class="item-carrito">
                 <div class="info">
-                    <h4>${item.nombre}</h4>
+                    <h4>${escaparHTML(item.nombre)}</h4>
+
                     <span>${formatearPrecio(item.precio)}</span>
-                    ${item.comentario ? `<div class="comentario">📝 ${item.comentario}</div>` : ""}
+
+                    ${item.comentario
+                        ? `<div class="comentario">📝 ${escaparHTML(item.comentario)}</div>`
+                        : ""}
                 </div>
-                <button class="btn-eliminar" onclick="eliminarDelCarrito(${i})">Eliminar</button>
+
+                <button
+                    class="btn-eliminar"
+                    onclick="eliminarDelCarrito(${i})">
+                    Eliminar
+                </button>
             </div>
         `;
     }).join("");
@@ -80,6 +163,11 @@ function renderCarrito() {
 }
 
 function agregarAlCarrito(id, nombre, precio, comentario = "") {
+    if (!Number.isInteger(Number(id)) || Number(id) <= 0) {
+        mostrarToast("No se pudo agregar el producto.");
+        return;
+    }
+
     carrito.push({
         id: Number(id),
         nombre,
@@ -89,11 +177,14 @@ function agregarAlCarrito(id, nombre, precio, comentario = "") {
 
     guardarEstado();
     actualizarContador();
+    renderCarrito();
+
     mostrarToast(nombre + " agregado 🛒");
 }
 
 function eliminarDelCarrito(index) {
     carrito.splice(index, 1);
+
     guardarEstado();
     actualizarContador();
     renderCarrito();
@@ -103,15 +194,23 @@ function eliminarDelCarrito(index) {
    MODALES
 ========================= */
 function abrirModal(id) {
-    document.getElementById(id).classList.add("activo");
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.add("activo");
+    }
 }
 
 function cerrarModal(id) {
-    document.getElementById(id).classList.remove("activo");
+    const modal = document.getElementById(id);
+
+    if (modal) {
+        modal.classList.remove("activo");
+    }
 }
 
 /* =========================
-   DETALLE DE PRODUCTO
+   DETALLE DEL PRODUCTO
 ========================= */
 function abrirDetalleProducto(card) {
     productoActual = {
@@ -119,28 +218,46 @@ function abrirDetalleProducto(card) {
         nombre: card.dataset.nombre,
         precio: card.dataset.precio,
         desc: card.dataset.desc,
-        img: card.querySelector("img").src
+        img: card.querySelector("img")?.getAttribute("src") || ""
     };
 
-    document.getElementById("productoTitulo").textContent = productoActual.nombre;
-    document.getElementById("productoImagen").src = productoActual.img;
-    document.getElementById("productoDesc").textContent = productoActual.desc;
-    document.getElementById("productoPrecio").textContent = formatearPrecio(productoActual.precio);
+    document.getElementById("productoTitulo").textContent =
+        productoActual.nombre;
+
+    document.getElementById("productoImagen").src =
+        productoActual.img;
+
+    document.getElementById("productoImagen").alt =
+        productoActual.nombre;
+
+    document.getElementById("productoDesc").textContent =
+        "Ingredientes: " + productoActual.desc;
+
+    document.getElementById("productoPrecio").textContent =
+        formatearPrecio(productoActual.precio);
+
     document.getElementById("comentarioProducto").value = "";
 
     abrirModal("modalProducto");
 }
 
 /* =========================
-   PERFIL / LOGIN
+   PERFIL
 ========================= */
 function renderPerfil() {
     const cont = document.getElementById("contenidoPerfil");
 
+    if (!cont) return;
+
     if (!usuario) {
         cont.innerHTML = `
-            <p style="text-align:center; margin-bottom:16px;">No has iniciado sesión</p>
-            <button class="btn-primario" id="btnIrLogin">Iniciar sesión</button>
+            <p style="text-align:center; margin-bottom:16px;">
+                No has iniciado sesión
+            </p>
+
+            <button class="btn-primario" id="btnIrLogin">
+                Iniciar sesión
+            </button>
         `;
 
         document.getElementById("btnIrLogin").onclick = () => {
@@ -151,16 +268,27 @@ function renderPerfil() {
         return;
     }
 
-    const iniciales = usuario.nombre.charAt(0).toUpperCase();
+    const iniciales = escaparHTML(
+        usuario.nombre.charAt(0).toUpperCase()
+    );
+
     let historialHTML = "";
 
     if (historial.length === 0) {
-        historialHTML = "<p style='color:#888; font-size:14px;'>Aún no tienes pedidos</p>";
+        historialHTML = `
+            <p style="color:#888; font-size:14px;">
+                Aún no tienes pedidos
+            </p>
+        `;
     } else {
         historialHTML = historial.slice().reverse().map(p => `
-            <div class="pedido" style="background:#fff8f0; padding:10px 12px; border-radius:12px; margin-bottom:8px; font-size:14px;">
-                <strong>${p.fecha}</strong><br>
-                ${p.items.join(", ")} — ${formatearPrecio(p.total)}
+            <div class="pedido"
+                style="background:#fff8f0;padding:10px 12px;border-radius:12px;margin-bottom:8px;font-size:14px;">
+
+                <strong>${escaparHTML(p.fecha)}</strong><br>
+
+                ${p.items.map(escaparHTML).join(", ")}
+                — ${formatearPrecio(p.total)}
             </div>
         `).join("");
     }
@@ -170,22 +298,93 @@ function renderPerfil() {
             <div style="width:70px;height:70px;background:linear-gradient(135deg,#ff3c00,#ff7a00);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:28px;margin:0 auto 14px;">
                 ${iniciales}
             </div>
-            <h3>${usuario.nombre}</h3>
-            <p style="color:#666; margin-bottom:16px;">${usuario.email}</p>
+
+            <h3>${escaparHTML(usuario.nombre)}</h3>
+
+            <p style="color:#666;margin-bottom:16px;">
+                ${escaparHTML(usuario.email)}
+            </p>
         </div>
+
         <div>
-            <h4 style="color:#ff3c00; margin-bottom:10px;">Historial de pedidos</h4>
+            <h4 style="color:#ff3c00;margin-bottom:10px;">
+                Historial de pedidos
+            </h4>
+
             ${historialHTML}
         </div>
-        <button class="btn-primario" style="margin-top:18px; background:#eee; color:#333;" id="btnCerrarSesion">Cerrar sesión</button>
+
+        <button class="btn-primario"
+            style="margin-top:18px;background:#eee;color:#333;"
+            id="btnCerrarSesion">
+
+            Cerrar sesión
+        </button>
     `;
 
     document.getElementById("btnCerrarSesion").onclick = () => {
         usuario = null;
+
         guardarEstado();
         mostrarToast("Sesión cerrada");
+
         renderPerfil();
     };
+}
+
+/* =========================
+   BUSCADOR DE PRODUCTOS
+========================= */
+function buscarProductos() {
+    const buscador = document.getElementById("buscador");
+    const contenedor = document.getElementById("menuScroll");
+
+    if (!buscador || !contenedor) return;
+
+    const normalizar = texto => String(texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    const busqueda = normalizar(buscador.value.trim());
+
+    const tarjetas = Array.from(
+        document.querySelectorAll("#menuScroll .card")
+    );
+
+    if (!busqueda) {
+        tarjetas.forEach(card => {
+            card.style.display = "";
+        });
+
+        return;
+    }
+
+    let encontrados = 0;
+
+    tarjetas.forEach(card => {
+        const nombre = normalizar(card.dataset.nombre);
+        const descripcion = normalizar(card.dataset.desc);
+
+        const coincide =
+            nombre.includes(busqueda) ||
+            descripcion.includes(busqueda);
+
+        card.style.display = coincide ? "" : "none";
+
+        if (coincide) encontrados++;
+    });
+
+    mostrarToast(
+        encontrados > 0
+            ? `Se encontraron ${encontrados} productos`
+            : "No se encontraron productos"
+    );
+
+    document.getElementById("menu").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
 /* =========================
@@ -193,69 +392,58 @@ function renderPerfil() {
 ========================= */
 document.addEventListener("DOMContentLoaded", () => {
 
+    cargarProductos();
+
     actualizarContador();
+    renderCarrito();
 
-    // Clic en toda la tarjeta → abrir detalle
-    document.querySelectorAll(".card").forEach(card => {
-        card.addEventListener("click", (e) => {
-            if (e.target.classList.contains("btn-agregar")) return;
-            abrirDetalleProducto(card);
-        });
-    });
+    // Agregar producto desde el detalle.
+    document.getElementById("btnAgregarDesdeModal")
+        ?.addEventListener("click", () => {
 
-    // Botón Agregar rápido
-    document.querySelectorAll(".btn-agregar").forEach(btn => {
-        btn.addEventListener("click", (e) => {
-            e.stopPropagation();
+            if (!productoActual) return;
 
-            const card = btn.closest(".card");
+            const comentario =
+                document.getElementById("comentarioProducto").value;
 
             agregarAlCarrito(
-                card.dataset.id,
-                card.dataset.nombre,
-                card.dataset.precio
+                productoActual.id,
+                productoActual.nombre,
+                productoActual.precio,
+                comentario
             );
+
+            cerrarModal("modalProducto");
         });
-    });
 
-    // Agregar desde el modal de detalle
-    document.getElementById("btnAgregarDesdeModal").addEventListener("click", () => {
-        if (!productoActual) return;
+    // Abrir carrito.
+    document.getElementById("abrirCarrito")
+        ?.addEventListener("click", (e) => {
 
-        const comentario = document.getElementById("comentarioProducto").value;
+            e.preventDefault();
 
-        agregarAlCarrito(
-            productoActual.id,
-            productoActual.nombre,
-            productoActual.precio,
-            comentario
-        );
+            renderCarrito();
+            abrirModal("modalCarrito");
+        });
 
-        cerrarModal("modalProducto");
-    });
+    // Abrir perfil.
+    document.getElementById("abrirPerfil")
+        ?.addEventListener("click", (e) => {
 
-    // Abrir carrito
-    document.getElementById("abrirCarrito").addEventListener("click", (e) => {
-        e.preventDefault();
-        renderCarrito();
-        abrirModal("modalCarrito");
-    });
+            e.preventDefault();
 
-    // Abrir perfil
-    document.getElementById("abrirPerfil").addEventListener("click", (e) => {
-        e.preventDefault();
-        renderPerfil();
-        abrirModal("modalPerfil");
-    });
+            renderPerfil();
+            abrirModal("modalPerfil");
+        });
 
-    // Cerrar modales
+    // Cerrar modales.
     document.querySelectorAll(".cerrar-modal").forEach(btn => {
         btn.addEventListener("click", () => {
             cerrarModal(btn.dataset.cerrar);
         });
     });
 
-    // Cerrar al hacer clic fuera
+    // Cerrar al hacer clic fuera del modal.
     document.querySelectorAll(".modal-overlay").forEach(overlay => {
         overlay.addEventListener("click", (e) => {
             if (e.target === overlay) {
@@ -264,182 +452,181 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Ir a pagar
-    document.getElementById("btnPagar").addEventListener("click", () => {
-        if (!usuario) {
+    // Proceder al pago.
+    document.getElementById("btnPagar")
+        ?.addEventListener("click", () => {
+
+            if (!usuario) {
+                cerrarModal("modalCarrito");
+                abrirModal("modalLogin");
+
+                mostrarToast("Inicia sesión para realizar tu pedido");
+                return;
+            }
+
+            if (carrito.length === 0) return;
+
+            const total = carrito.reduce(
+                (s, i) => s + Number(i.precio), 0
+            );
+
+            document.getElementById("totalPago").textContent =
+                formatearPrecio(total);
+
             cerrarModal("modalCarrito");
-            abrirModal("modalLogin");
-            mostrarToast("Inicia sesión para pagar");
-            return;
-        }
+            abrirModal("modalPago");
+        });
 
-        if (carrito.length === 0) return;
-
-        const total = carrito.reduce((s, i) => s + Number(i.precio), 0);
-
-        document.getElementById("totalPago").textContent = formatearPrecio(total);
-
-        cerrarModal("modalCarrito");
-        abrirModal("modalPago");
-    });
-
-    // Mostrar / ocultar campos de tarjeta
+    // Métodos de pago.
     document.querySelectorAll('input[name="metodo"]').forEach(radio => {
         radio.addEventListener("change", () => {
             const campos = document.getElementById("camposTarjeta");
-            campos.style.display = radio.value === "tarjeta" ? "block" : "none";
+
+            if (campos) {
+                campos.style.display =
+                    radio.value === "tarjeta" ? "block" : "none";
+            }
         });
     });
 
-  
-    // Formulario de pago y envío del pedido a PHP
-    document.getElementById("formPago").addEventListener("submit", async (e) => {
-        e.preventDefault();
+    // Formulario de pago.
+    document.getElementById("formPago")
+        ?.addEventListener("submit", async (e) => {
 
-        if (!usuario || carrito.length === 0) {
-            mostrarToast("No hay un usuario o pedido válido");
-            return;
-        }
+            e.preventDefault();
 
-        const radioMetodo = document.querySelector('input[name="metodo"]:checked');
+            if (!usuario || carrito.length === 0) {
+                mostrarToast("No hay un usuario o pedido válido");
+                return;
+            }
 
-        if (!radioMetodo) {
-            mostrarToast("Selecciona un método de pago");
-            return;
-        }
+            const radioMetodo =
+                document.querySelector('input[name="metodo"]:checked');
 
-        const metodo = radioMetodo.value;
+            if (!radioMetodo) {
+                mostrarToast("Selecciona un método de pago");
+                return;
+            }
 
-        const productosSinId = carrito.some(item =>
-            !Number.isInteger(Number(item.id)) || Number(item.id) <= 0
-        );
+            const total = carrito.reduce(
+                (s, i) => s + Number(i.precio), 0
+            );
 
-        if (productosSinId) {
-            mostrarToast("Hay productos sin ID. Revisa el menú.");
-            return;
-        }
-
-        const total = carrito.reduce(
-            (s, i) => s + Number(i.precio), 0
-        );
-
-        const datosPedido = {
-            usuario: {
-                nombre: usuario.nombre,
-                email: usuario.email
-            },
-            productos: carrito.map(item => ({
-                id: Number(item.id),
-                nombre: item.nombre,
-                precio: Number(item.precio),
-                comentario: item.comentario || ""
-            })),
-            metodo: metodo,
-            total: total
-        };
-
-        const btnConfirmar = e.target.querySelector('[type="submit"]');
-
-        if (btnConfirmar) {
-            btnConfirmar.disabled = true;
-        }
-
-        try {
-            const respuesta = await fetch("guardar_pedido.php", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
+            const datosPedido = {
+                usuario: {
+                    nombre: usuario.nombre,
+                    email: usuario.email
                 },
-                body: JSON.stringify(datosPedido)
-            });
 
-            // Leer primero la respuesta como texto
-            const textoRespuesta = await respuesta.text();
+                productos: carrito.map(item => ({
+                    id: Number(item.id),
+                    nombre: item.nombre,
+                    precio: Number(item.precio),
+                    comentario: item.comentario || ""
+                })),
 
-            console.log("ESTADO HTTP:", respuesta.status);
-            console.log("RESPUESTA DE PHP:", textoRespuesta);
+                metodo: radioMetodo.value,
+                total: total
+            };
 
-            // Convertir el texto a JSON
-            let resultado;
+            const boton = e.target.querySelector('[type="submit"]');
+
+            if (boton) boton.disabled = true;
 
             try {
-                resultado = JSON.parse(textoRespuesta);
-            } catch (errorJSON) {
-                console.error("Error al convertir la respuesta:", errorJSON);
+                const respuesta = await fetch("guardar_pedido.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(datosPedido)
+                });
 
-                throw new Error(
-                    "PHP no devolvió un JSON válido. Revisa la consola (F12) para ver la respuesta."
+                const texto = await respuesta.text();
+
+                console.log("RESPUESTA DE PHP:", texto);
+
+                let resultado;
+
+                try {
+                    resultado = JSON.parse(texto);
+                } catch {
+                    throw new Error("El servidor no devolvió un JSON válido.");
+                }
+
+                if (!respuesta.ok || !resultado.success) {
+                    throw new Error(
+                        resultado.message || "No se pudo guardar el pedido."
+                    );
+                }
+
+                historial.push({
+                    fecha: new Date().toLocaleString("es-CO"),
+                    items: carrito.map(i => i.nombre),
+                    total,
+                    metodo: radioMetodo.value
+                });
+
+                carrito = [];
+
+                guardarEstado();
+                actualizarContador();
+                renderCarrito();
+
+                cerrarModal("modalPago");
+
+                mostrarToast(
+                    "¡Pedido guardado! Número: " + resultado.pedido_id
                 );
+
+                e.target.reset();
+
+                document.getElementById("camposTarjeta").style.display = "none";
+
+            } catch (error) {
+                console.error("ERROR AL GUARDAR PEDIDO:", error);
+                mostrarToast(error.message || "Error al guardar el pedido");
+
+            } finally {
+                if (boton) boton.disabled = false;
+            }
+        });
+
+    // Inicio de sesión.
+    document.getElementById("formLogin")
+        ?.addEventListener("submit", (e) => {
+
+            e.preventDefault();
+
+            const nombre =
+                document.getElementById("loginNombre").value.trim();
+
+            const email =
+                document.getElementById("loginEmail").value.trim();
+
+            if (!nombre || !email) {
+                mostrarToast("Completa todos los campos");
+                return;
             }
 
-            // Comprobar que PHP haya guardado el pedido
-            if (!respuesta.ok || !resultado.success) {
-                throw new Error(
-                    resultado.message || "No se pudo guardar el pedido."
-                );
-            }
-
-            // Guardar historial local únicamente después de confirmar
-            const items = carrito.map(i =>
-                i.nombre + (i.comentario ? ` (${i.comentario})` : "")
-            );
-
-            historial.push({
-                fecha: new Date().toLocaleString("es-CO"),
-                items,
-                total,
-                metodo
-            });
-
-            carrito = [];
+            usuario = { nombre, email };
 
             guardarEstado();
-            actualizarContador();
+            cerrarModal("modalLogin");
 
-            cerrarModal("modalPago");
-
-            mostrarToast(
-                "¡Pedido guardado correctamente! Número: " +
-                resultado.pedido_id
-            );
-
-            e.target.reset();
-
-            document.getElementById("camposTarjeta").style.display = "none";
-
-        } catch (error) {
-            console.error("ERROR AL GUARDAR PEDIDO:", error);
-            mostrarToast(error.message || "Error al guardar el pedido");
-
-        } finally {
-            if (btnConfirmar) {
-                btnConfirmar.disabled = false;
-            }
-        }
-    });
-
-    // Login
-    document.getElementById("formLogin").addEventListener("submit", (e) => {
-        e.preventDefault();
-
-        const nombre = document.getElementById("loginNombre").value.trim();
-        const email = document.getElementById("loginEmail").value.trim();
-
-        usuario = { nombre, email };
-
-        guardarEstado();
-        cerrarModal("modalLogin");
-        mostrarToast("Bienvenido/a, " + nombre);
-    });
-
-    // Buscador
-    document.getElementById("btnBuscar").addEventListener("click", () => {
-        const q = document.getElementById("buscador").value.toLowerCase().trim();
-
-        document.querySelectorAll(".card").forEach(card => {
-            const nombre = card.dataset.nombre.toLowerCase();
-            card.style.display = nombre.includes(q) || q === "" ? "block" : "none";
+            mostrarToast("Bienvenido/a, " + nombre);
         });
-    });
+
+    // Buscador: botón y tecla Enter.
+    document.getElementById("btnBuscar")
+        ?.addEventListener("click", buscarProductos);
+
+    document.getElementById("buscador")
+        ?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                buscarProductos();
+            }
+        });
 
 });

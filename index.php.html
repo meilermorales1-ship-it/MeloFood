@@ -45,21 +45,41 @@ include("conexion.php");
         </div>
     </header>
 
-    <!-- HERO: PANTALLA PRINCIPAL -->
-    <section class="hero" id="inicio">
-        <div class="hero-content">
-            <h1 class="title">Melo Food</h1>
-            <p class="description">
-                ¿Tienes hambre y poco tiempo?<br>
-                En Melo Food creemos que la comida rápida no tiene por qué perder calidad ni sabor.
-            </p>
-            <a href="#menu" class="btn-hero">Ver Menú →</a>
+   <!-- HERO: PANTALLA PRINCIPAL -->
+<section class="hero" id="inicio">
+
+    <div class="hero-content">
+
+        <div class="hero-logo">
+            <span class="destello">✦</span>
+            <span class="hero-logo-text">Melo Food</span>
+            <span class="destello">✦</span>
         </div>
 
-        <div class="hero-image-wrapper">
-            <img src="img/Hamburguesa artístic.png" class="hero-img" alt="Hamburguesa Melo Food">
-        </div>
-    </section>
+        <h1 class="title">
+            Sabor que te hace sonreír.
+        </h1>
+
+        <p class="description">
+            Ingredientes frescos, recetas irresistibles
+            y momentos inolvidables.
+        </p>
+
+        <a href="#menu" class="btn-hero">
+            Ver Menú →
+        </a>
+
+    </div>
+
+    <div class="hero-image-wrapper">
+        <img
+            src="img/inicio.png"
+            class="hero-img"
+            alt="Hamburguesa especial Melo Food"
+        >
+    </div>
+
+</section>
 
     <!-- MENÚ -->
     <section class="menu-section" id="menu">
@@ -76,11 +96,11 @@ include("conexion.php");
                 <!-- HAMBURGUESA PERSONAL -->
                 <div class="card"
                     data-id="1"
-                    data-nombre="Hamburguesa Personal"
+                    data-nombre="Hamburguesa Doble"
                     data-precio="22000"
                     data-desc="Hamburguesa preparada con carne, pan, queso, vegetales frescos y salsas.">
-                    <img src="img/G personal.jpeg" alt="Hamburguesa Personal">
-                    <h3>Hamburguesa Personal</h3>
+                    <img src="img/H doble.jpeg" alt="Hamburguesa Doble">
+                    <h3>Hamburguesa Doble</h3>
                     <p class="precio">$22.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>

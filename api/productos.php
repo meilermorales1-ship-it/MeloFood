@@ -3,13 +3,14 @@
 
 header("Content-Type: application/json; charset=UTF-8");
 
+// Solo permitir solicitudes GET.
 if ($_SERVER["REQUEST_METHOD"] !== "GET") {
     http_response_code(405);
 
     echo json_encode([
         "success" => false,
         "mensaje" => "Método no permitido."
-    ]);
+    ], JSON_UNESCAPED_UNICODE);
 
     exit;
 }
@@ -19,7 +20,10 @@ try {
     // Conectar con la base de datos.
     require_once __DIR__ . "/../conexion.php";
 
-    // Consultar TODOS los productos registrados.
+    // Configurar los caracteres de la conexión.
+    $conexion->set_charset("utf8mb4");
+
+    // Consultar todos los productos registrados.
     $sql = "SELECT
                 id_producto AS id,
                 nombre,
@@ -32,16 +36,17 @@ try {
     $resultado = $conexion->query($sql);
 
     if (!$resultado) {
-        throw new Exception("Error al ejecutar la consulta.");
+        throw new Exception($conexion->error);
     }
 
+    // Guardar los productos.
     $productos = [];
 
     while ($fila = $resultado->fetch_assoc()) {
         $productos[] = $fila;
     }
 
-    // Devolver todos los productos en formato JSON.
+    // Enviar la respuesta en formato JSON.
     echo json_encode([
         "success" => true,
         "total" => count($productos),

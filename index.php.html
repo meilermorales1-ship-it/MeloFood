@@ -1,3 +1,4 @@
+
 <?php
 include("conexion.php");
 ?>
@@ -10,6 +11,7 @@ include("conexion.php");
     <link rel="stylesheet" href="my.css">
 </head>
 <body>
+
     <!-- HEADER -->
     <header class="header">
         <div class="header-top">
@@ -28,12 +30,16 @@ include("conexion.php");
 
             <div class="header-actions">
                 <form class="search-form" onsubmit="return false;">
-                    <input type="search" id="buscador" placeholder="Buscar producto..." class="search-input">
-                    <button type="button" class="search-button" id="btnBuscar">Buscar</button>
+                    <input type="search" id="buscador"
+                        placeholder="Buscar producto..." class="search-input">
+                    <button type="button" class="search-button" id="btnBuscar">
+                        Buscar
+                    </button>
                 </form>
 
                 <a href="#" class="icon-btn cart-link" id="abrirCarrito" title="Carrito">
-                    <img src="img/hd_restoration_result_image.png" alt="Carrito" class="icon">
+                    <img src="img/hd_restoration_result_image.png"
+                        alt="Carrito" class="icon">
                     <span id="contadorCarrito" class="contador">0</span>
                 </a>
 
@@ -52,89 +58,137 @@ include("conexion.php");
                 <span class="hero-logo-text">Melo Food</span>
                 <span class="destello">✦</span>
             </div>
+
             <h1 class="title">Sabor que te hace sonreír.</h1>
+
             <p class="description">
                 Ingredientes frescos, recetas irresistibles y momentos inolvidables.
             </p>
+
             <a href="#menu" class="btn-hero">Ver Menú →</a>
         </div>
+
         <div class="hero-image-wrapper">
-            <img src="img/inicio.png" class="hero-img" alt="Hamburguesa especial Melo Food">
+            <img src="img/inicio.png"
+                class="hero-img" alt="Hamburguesa especial Melo Food">
         </div>
     </section>
 
     <!-- MENÚ -->
     <section class="menu-section" id="menu">
         <h2 class="section-title">Especialidades del Menú</h2>
-        <p class="section-subtitle">Haz clic en cualquier producto para ver detalles y personalizarlo</p>
+
+        <p class="section-subtitle">
+            Haz clic en cualquier producto para ver detalles y personalizarlo
+        </p>
+
+        <!-- INTEGRACIÓN REACT + API GET -->
+        <div id="react-info-productos" style="
+            text-align: center;
+            margin: 15px auto 25px;
+            padding: 12px;
+            background: #fff0e5;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #d9430b;
+        ">
+        </div>
 
         <div class="menu-wrapper">
             <button class="scroll-btn left" onclick="scrollMenu(-1)">❮</button>
 
             <div class="menu-scroll" id="menuScroll">
-                <!-- Productos (se mantienen igual) -->
-                <div class="card" data-id="1" data-nombre="Hamburguesa Doble" data-precio="22000" data-desc="Hamburguesa preparada con carne, pan, queso, vegetales frescos y salsas.">
+
+                <div class="card" data-id="1"
+                    data-nombre="Hamburguesa Doble"
+                    data-precio="22000"
+                    data-desc="Hamburguesa preparada con carne, pan, queso, vegetales frescos y salsas.">
                     <img src="img/H doble.jpeg" alt="Hamburguesa Doble">
                     <h3>Hamburguesa Doble</h3>
                     <p class="precio">$22.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="2" data-nombre="Hamburguesa BBQ" data-precio="26000" data-desc="Ingredientes: carne, queso, tocineta, salsa BBQ y aros o tiras de cebolla crujientes.">
+                <div class="card" data-id="2"
+                    data-nombre="Hamburguesa BBQ"
+                    data-precio="26000"
+                    data-desc="Ingredientes: carne, queso, tocineta, salsa BBQ y aros o tiras de cebolla crujientes.">
                     <img src="img/H BBQ.jpeg" alt="Hamburguesa BBQ">
                     <h3>Hamburguesa BBQ</h3>
                     <p class="precio">$26.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="3" data-nombre="Pizza de Pollo" data-precio="12000" data-desc="Ingredientes: masa de pizza, salsa de tomate o napolitana, queso mozzarella, pollo desmechado o en trozos y orégano.">
+                <div class="card" data-id="3"
+                    data-nombre="Pizza de Pollo"
+                    data-precio="12000"
+                    data-desc="Ingredientes: masa de pizza, salsa de tomate o napolitana, queso mozzarella, pollo desmechado o en trozos y orégano.">
                     <img src="img/P POLLO.jpeg" alt="Pizza de Pollo">
                     <h3>Pizza de Pollo</h3>
                     <p class="precio">$12.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="4" data-nombre="Perro Tradicional" data-precio="23000" data-desc="Ingredientes: pan suave, salchicha, ripio de papa, queso rallado, cebolla y salsas de piña, rosada, mayonesa, mostaza y tomate.">
+                <div class="card" data-id="4"
+                    data-nombre="Perro Tradicional"
+                    data-precio="23000"
+                    data-desc="Ingredientes: pan suave, salchicha, ripio de papa, queso rallado, cebolla y salsas de piña, rosada, mayonesa, mostaza y tomate.">
                     <img src="img/Perro tradicional.jpeg" alt="Perro Tradicional">
                     <h3>Perro Tradicional</h3>
                     <p class="precio">$23.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="5" data-nombre="Salchipapa Familiar" data-precio="30000" data-desc="Ingredientes: porción grande de papas fritas y salchichas para compartir, acompañadas de carnes variadas, quesos, toppings y salsas.">
+                <div class="card" data-id="5"
+                    data-nombre="Salchipapa Familiar"
+                    data-precio="30000"
+                    data-desc="Ingredientes: porción grande de papas fritas y salchichas para compartir, acompañadas de carnes variadas, quesos, toppings y salsas.">
                     <img src="img/S familiar.jpeg" alt="Salchipapa Familiar">
                     <h3>Salchipapa Familiar</h3>
                     <p class="precio">$30.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="6" data-nombre="Salchipapa Mixta" data-precio="20000" data-desc="Ingredientes: papas fritas y salchichas como base, combinadas con distintas carnes y embutidos.">
+                <div class="card" data-id="6"
+                    data-nombre="Salchipapa Mixta"
+                    data-precio="20000"
+                    data-desc="Ingredientes: papas fritas y salchichas como base, combinadas con distintas carnes y embutidos.">
                     <img src="img/S Mixta.jpeg" alt="Salchipapa Mixta">
                     <h3>Salchipapa Mixta</h3>
                     <p class="precio">$20.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="7" data-nombre="Hamburguesa Especial" data-precio="28000" data-desc="Ingredientes: dos porciones de carne de res, pan, queso, vegetales y salsas según el restaurante.">
+                <div class="card" data-id="7"
+                    data-nombre="Hamburguesa Especial"
+                    data-precio="28000"
+                    data-desc="Ingredientes: dos porciones de carne de res, pan, queso, vegetales y salsas según el restaurante.">
                     <img src="img/H doble.jpeg" alt="Hamburguesa Especial">
                     <h3>Hamburguesa Especial</h3>
                     <p class="precio">$28.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="8" data-nombre="Pizza Hawaiana" data-precio="15000" data-desc="Ingredientes: masa de pizza, salsa de tomate, queso mozzarella, jamón y piña.">
+                <div class="card" data-id="8"
+                    data-nombre="Pizza Hawaiana"
+                    data-precio="15000"
+                    data-desc="Ingredientes: masa de pizza, salsa de tomate, queso mozzarella, jamón y piña.">
                     <img src="img/P Hawaiana.jpeg" alt="Pizza Hawaiana">
                     <h3>Pizza Hawaiana</h3>
                     <p class="precio">$15.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
 
-                <div class="card" data-id="9" data-nombre="Gaseosa Personal Colombiana" data-precio="3000" data-desc="Gaseosa personal colombiana, ideal para acompañar tus comidas rápidas.">
+                <div class="card" data-id="9"
+                    data-nombre="Gaseosa Personal Colombiana"
+                    data-precio="3000"
+                    data-desc="Gaseosa personal colombiana, ideal para acompañar tus comidas rápidas.">
                     <img src="img/G personal.jpeg" alt="Gaseosa Personal Colombiana">
                     <h3>Gaseosa Personal Colombiana</h3>
                     <p class="precio">$3.000</p>
                     <button class="btn-agregar">Agregar</button>
                 </div>
+
             </div>
 
             <button class="scroll-btn right" onclick="scrollMenu(1)">❯</button>
@@ -144,13 +198,27 @@ include("conexion.php");
     <!-- INFORMACIÓN -->
     <section class="informacion-section" id="informacion">
         <h2 class="section-title">Sobre Nosotros</h2>
+
         <div class="info-content">
-            <img src="img/Captura de pantalla 2026-03-27 171252.png" alt="Logo Melo Food" class="info-logo">
+            <img src="img/Captura de pantalla 2026-03-27 171252.png"
+                alt="Logo Melo Food" class="info-logo">
+
             <div class="info-text">
-                <p>En <strong>Melo Food</strong> nos especializamos en ofrecer las mejores comidas rápidas con ingredientes frescos y de alta calidad. Nuestro objetivo es brindarte una experiencia deliciosa, rápida y accesible.</p>
-                <p>Nos apasiona la buena comida y trabajamos cada día para mejorar nuestro servicio, garantizando sabor, rapidez y satisfacción.</p>
+                <p>
+                    En <strong>Melo Food</strong> nos especializamos en ofrecer
+                    las mejores comidas rápidas con ingredientes frescos y de
+                    alta calidad. Nuestro objetivo es brindarte una experiencia
+                    deliciosa, rápida y accesible.
+                </p>
+
+                <p>
+                    Nos apasiona la buena comida y trabajamos cada día para
+                    mejorar nuestro servicio, garantizando sabor, rapidez y
+                    satisfacción.
+                </p>
             </div>
         </div>
+
         <div class="contacto">
             <h3>Contacto</h3>
             <p>📍 Bucaramanga, Colombia</p>
@@ -163,9 +231,7 @@ include("conexion.php");
         <p>© 2026 Melo Food — Todos los derechos reservados</p>
     </footer>
 
-    <!-- MODALES (Producto, Carrito, Pago, Login, Perfil) se mantienen igual -->
-    <!-- ... (copia los mismos modales que ya tenías) ... -->
-
+    <!-- CONSERVA AQUÍ TUS MODALES ORIGINALES COMPLETOS -->
     <!-- MODAL PRODUCTO -->
     <div class="modal-overlay" id="modalProducto">
         <div class="modal modal-producto">
@@ -173,13 +239,24 @@ include("conexion.php");
                 <h2 id="productoTitulo">Producto</h2>
                 <button class="cerrar-modal" data-cerrar="modalProducto">✕</button>
             </div>
+
             <div class="modal-body">
                 <img id="productoImagen" src="" alt="" class="producto-img-grande">
                 <p id="productoDesc" class="producto-desc"></p>
-                <p class="producto-precio">Precio: <strong id="productoPrecio"></strong></p>
-                <label for="comentarioProducto">¿Cómo lo quieres? (opcional)</label>
-                <textarea id="comentarioProducto" rows="3" placeholder="Ej: Sin cebolla, extra queso, bien asada..."></textarea>
-                <button class="btn-primario" id="btnAgregarDesdeModal">Agregar al carrito</button>
+                <p class="producto-precio">
+                    Precio: <strong id="productoPrecio"></strong>
+                </p>
+
+                <label for="comentarioProducto">
+                    ¿Cómo lo quieres? (opcional)
+                </label>
+
+                <textarea id="comentarioProducto" rows="3"
+                    placeholder="Ej: Sin cebolla, extra queso, bien asada..."></textarea>
+
+                <button class="btn-primario" id="btnAgregarDesdeModal">
+                    Agregar al carrito
+                </button>
             </div>
         </div>
     </div>
@@ -191,12 +268,18 @@ include("conexion.php");
                 <h2>🛒 Tu Carrito</h2>
                 <button class="cerrar-modal" data-cerrar="modalCarrito">✕</button>
             </div>
+
             <div class="modal-body" id="listaCarrito">
                 <p class="vacio">Tu carrito está vacío</p>
             </div>
+
             <div class="modal-footer">
-                <p class="total">Total: <strong id="totalCarrito">$0</strong></p>
-                <button class="btn-primario" id="btnPagar" disabled>Proceder al pago</button>
+                <p class="total">
+                    Total: <strong id="totalCarrito">$0</strong>
+                </p>
+                <button class="btn-primario" id="btnPagar" disabled>
+                    Proceder al pago
+                </button>
             </div>
         </div>
     </div>
@@ -208,20 +291,50 @@ include("conexion.php");
                 <h2>💳 Método de Pago</h2>
                 <button class="cerrar-modal" data-cerrar="modalPago">✕</button>
             </div>
+
             <div class="modal-body">
-                <p class="resumen-pago">Total del pedido: <strong id="totalPago">$0</strong></p>
-                <p class="texto-ayuda">Selecciona un método de pago para registrar tu pedido. Esta es una demostración: no se realizará ningún cobro.</p>
+                <p class="resumen-pago">
+                    Total del pedido: <strong id="totalPago">$0</strong>
+                </p>
+
+                <p class="texto-ayuda">
+                    Selecciona un método de pago para registrar tu pedido.
+                    Esta es una demostración: no se realizará ningún cobro.
+                </p>
+
                 <div class="metodos-pago">
-                    <label class="metodo-pago"><input type="radio" name="metodo" value="nequi" checked><span>Nequi</span></label>
-                    <label class="metodo-pago"><input type="radio" name="metodo" value="daviplata"><span>Daviplata</span></label>
-                    <label class="metodo-pago"><input type="radio" name="metodo" value="paypal"><span>PayPal</span></label>
-                    <label class="metodo-pago"><input type="radio" name="metodo" value="tarjeta"><span>Tarjeta de crédito/débito</span></label>
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="nequi" checked>
+                        <span>Nequi</span>
+                    </label>
+
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="daviplata">
+                        <span>Daviplata</span>
+                    </label>
+
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="paypal">
+                        <span>PayPal</span>
+                    </label>
+
+                    <label class="metodo-pago">
+                        <input type="radio" name="metodo" value="tarjeta">
+                        <span>Tarjeta de crédito/débito</span>
+                    </label>
                 </div>
+
                 <div id="camposTarjeta" style="display:none;">
-                    <p class="texto-ayuda">Método de tarjeta seleccionado. No ingreses números de tarjeta ni datos bancarios. El pago es únicamente simulado.</p>
+                    <p class="texto-ayuda">
+                        Método de tarjeta seleccionado. No ingreses números
+                        de tarjeta ni datos bancarios. El pago es únicamente simulado.
+                    </p>
                 </div>
+
                 <form id="formPago">
-                    <button type="submit" class="btn-primario">Confirmar pedido</button>
+                    <button type="submit" class="btn-primario">
+                        Confirmar pedido
+                    </button>
                 </form>
             </div>
         </div>
@@ -234,15 +347,23 @@ include("conexion.php");
                 <h2>🔐 Iniciar sesión</h2>
                 <button class="cerrar-modal" data-cerrar="modalLogin">✕</button>
             </div>
+
             <div class="modal-body">
                 <form id="formLogin">
                     <label>Nombre</label>
-                    <input type="text" id="loginNombre" required placeholder="Tu nombre">
+                    <input type="text" id="loginNombre" required
+                        placeholder="Tu nombre">
+
                     <label>Email</label>
-                    <input type="email" id="loginEmail" required placeholder="correo@ejemplo.com">
+                    <input type="email" id="loginEmail" required
+                        placeholder="correo@ejemplo.com">
+
                     <button type="submit" class="btn-primario">Entrar</button>
                 </form>
-                <p class="texto-ayuda">Solo para demostración. No se guarda en un servidor real.</p>
+
+                <p class="texto-ayuda">
+                    Solo para demostración. No se guarda en un servidor real.
+                </p>
             </div>
         </div>
     </div>
@@ -258,13 +379,14 @@ include("conexion.php");
         </div>
     </div>
 
-    <!-- ===================== NUEVO: MODAL PANEL ADMINISTRATIVO ===================== -->
+    <!-- MODAL PANEL ADMINISTRATIVO -->
     <div class="modal-overlay" id="modalAdmin">
         <div class="modal modal-admin">
             <div class="modal-header">
                 <h2>⚙️ Panel Administrativo</h2>
                 <button class="cerrar-modal" data-cerrar="modalAdmin">✕</button>
             </div>
+
             <div class="modal-body" id="contenidoAdmin">
                 <!-- Se genera dinámicamente con JavaScript -->
             </div>
@@ -274,6 +396,83 @@ include("conexion.php");
     <!-- NOTIFICACIONES -->
     <div id="toast" class="toast"></div>
 
+    <!-- JAVASCRIPT ORIGINAL DE MELO FOOD -->
     <script src="des.js"></script>
+
+    <!-- LIBRERÍAS REACT -->
+    <script crossorigin
+        src="https://unpkg.com/react@18/umd/react.development.js"></script>
+
+    <script crossorigin
+        src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- COMPILADOR JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- COMPONENTE REACT + CONSULTA API GET -->
+    <script type="text/babel">
+        function InfoProductos() {
+            const [total, setTotal] = React.useState(0);
+            const [cargando, setCargando] = React.useState(true);
+            const [error, setError] = React.useState("");
+
+            React.useEffect(() => {
+                fetch("api/productos.php", {
+                    method: "GET",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                })
+                .then(respuesta => {
+                    if (!respuesta.ok) {
+                        throw new Error("Error HTTP: " + respuesta.status);
+                    }
+                    return respuesta.json();
+                })
+                .then(datos => {
+                    if (datos.success) {
+                        setTotal(datos.total);
+                    } else {
+                        throw new Error(
+                            datos.mensaje || "No se pudieron consultar los productos"
+                        );
+                    }
+                })
+                .catch(error => {
+                    console.error("Error consultando productos:", error);
+                    setError("No fue posible cargar los productos.");
+                })
+                .finally(() => {
+                    setCargando(false);
+                });
+            }, []);
+
+            return (
+                <div>
+                    {cargando && <p>Consultando productos...</p>}
+
+                    {!cargando && !error && (
+                        <p>
+                            🍔 Tenemos {total} productos disponibles
+                        </p>
+                    )}
+
+                    {!cargando && error && (
+                        <p>{error}</p>
+                    )}
+                </div>
+            );
+        }
+
+        const contenedorReact = document.getElementById(
+            "react-info-productos"
+        );
+
+        if (contenedorReact) {
+            const raizReact = ReactDOM.createRoot(contenedorReact);
+            raizReact.render(<InfoProductos />);
+        }
+    </script>
+
 </body>
 </html>
